@@ -24,6 +24,8 @@ import plotly.graph_objects as go  # noqa: E402
 from streamlit_folium import st_folium  # noqa: E402
 
 from src import config as cfg  # noqa: E402
+from src.peta_humaniora import tampilkan_peta  # noqa: E402
+from src.peta_dasar import peta_folium  # noqa: E402
 from src import data_loader as dl  # noqa: E402
 from src import spatial_risk as sr  # noqa: E402
 
@@ -86,6 +88,8 @@ st.markdown(
     'Anak Krakatau, sambil menunjukkan di mana bukti kuat dan di mana belum ada.</p>',
     unsafe_allow_html=True,
 )
+
+tampilkan_peta()
 
 # ---------------------------------------------------------------- pemilihan lokasi
 st.markdown("##### Lokasi acuan untuk tab 1 dan 2")
@@ -204,7 +208,7 @@ with t2:
         else:
             st.dataframe(pd.DataFrame(baris), hide_index=True)
 
-        peta = folium.Map(location=[lat, lon], zoom_start=8, tiles="CartoDB positron")
+        peta = peta_folium(location=[lat, lon], zoom_start=8)
         folium.Marker([lat, lon], tooltip="Lokasi acuan", icon=folium.Icon(color="blue")).add_to(peta)
         for km in cfg.RADIUS_HULU_KM:
             folium.Circle([lat, lon], radius=km * 1000, color="#2B5F75", weight=1, fill=False,

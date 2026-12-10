@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <style>.leaflet-container{background:#dbeafe}</style>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_8c24d4d57ee25a6ae62d6513340bf6f6 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    <div style='position:fixed;bottom:12px;left:12px;z-index:9999;background:white;padding:6px 10px;font-size:11px;border-radius:6px;box-shadow:0 1px 4px #0004;max-width:340px'><div><span style='display:inline-block;width:10px;height:10px;border-radius:5px;background:#d62828;margin-right:5px'></span>A. Dilaporkan terdampak (hujan abu di permukaan)</div><div><span style='display:inline-block;width:10px;height:10px;border-radius:5px;background:#f77f00;margin-right:5px'></span>B. Terpantau di atmosfer (belum ada bukti permukaan)</div><div><span style='display:inline-block;width:10px;height:10px;border-radius:5px;background:#fcbf49;margin-right:5px'></span>C. Belum terverifikasi silang</div><div><span style='display:inline-block;width:10px;height:10px;border-radius:5px;background:#6c757d;margin-right:5px'></span>D. Pembanding</div><div style='margin-top:4px;color:#64748b'>Angka resmi dikutip dari pejabat/lembaga melalui media. Laporan keluhan atau kasus BUKAN bukti sebab-akibat abu vulkanik.</div></div>
+    
+            <div class="folium-map" id="map_8c24d4d57ee25a6ae62d6513340bf6f6" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_8c24d4d57ee25a6ae62d6513340bf6f6 = L.map(
+                "map_8c24d4d57ee25a6ae62d6513340bf6f6",
+                {
+                    center: [-6.1, 105.4],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 7,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_8c24d4d57ee25a6ae62d6513340bf6f6);
+
+            
+
+        
+    
+            var tile_layer_48dd8609cd8a178c2f766756044c574e = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "Tiles &copy; Esri",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+  "referrerPolicy": "origin-when-cross-origin",
+}
+
+            );
+        
+    
+            tile_layer_48dd8609cd8a178c2f766756044c574e.addTo(map_8c24d4d57ee25a6ae62d6513340bf6f6);
+        
+    
+            var tile_layer_2cc8c5974e0f22989b9b5786016cf934 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "Tiles &copy; Esri",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+  "referrerPolicy": "origin-when-cross-origin",
+}
+
+            );
+        
+    
+            var tile_layer_b111c1a4676f8a5ae5f033f1b3b08920 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Tiles \u00a9 Esri",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+  "referrerPolicy": "origin-when-cross-origin",
+}
+
+            );
+        
+    
+            var tile_layer_edaa37ef826147f280af7b3f61042d7b = L.tileLayer(
+                "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 17,
+  "maxNativeZoom": 17,
+  "noWrap": false,
+  "attribution": "\u00a9 OpenStreetMap contributors, SRTM | \u00a9 OpenTopoMap (CC-BY-SA)",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+  "referrerPolicy": "origin-when-cross-origin",
+}
+
+            );
+        
+    
+            var tile_layer_c6b5ff6ea1c0c4c8b69d5c90cbe0cf86 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+  "referrerPolicy": "origin-when-cross-origin",
+}
+
+            );
+        
+    
+            var feature_group_7ae4e60c36781a9ffa2be500b34bcad1 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_266a5e13d1e13f13e99c36cb4ecd2114 = L.circle(
+                [-6.102, 105.423],
+                {"bubblingMouseEvents": true, "color": "#475569", "dashArray": "6", "dashOffset": null, "fill": false, "fillColor": "#475569", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 50000, "stroke": true, "weight": 1}
+            ).addTo(feature_group_7ae4e60c36781a9ffa2be500b34bcad1);
+        
+    
+            circle_266a5e13d1e13f13e99c36cb4ecd2114.bindTooltip(
+                `<div>
+                     50 km (jarak referensi, bukan jangkauan abu)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_5d73c1f5884c39ed18c988ef9e99da72 = L.circle(
+                [-6.102, 105.423],
+                {"bubblingMouseEvents": true, "color": "#475569", "dashArray": "6", "dashOffset": null, "fill": false, "fillColor": "#475569", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 100000, "stroke": true, "weight": 1}
+            ).addTo(feature_group_7ae4e60c36781a9ffa2be500b34bcad1);
+        
+    
+            circle_5d73c1f5884c39ed18c988ef9e99da72.bindTooltip(
+                `<div>
+                     100 km (jarak referensi, bukan jangkauan abu)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_853f9ef786c80b20f89855e9b510e4c7 = L.circle(
+                [-6.102, 105.423],
+                {"bubblingMouseEvents": true, "color": "#475569", "dashArray": "6", "dashOffset": null, "fill": false, "fillColor": "#475569", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 200000, "stroke": true, "weight": 1}
+            ).addTo(feature_group_7ae4e60c36781a9ffa2be500b34bcad1);
+        
+    
+            circle_853f9ef786c80b20f89855e9b510e4c7.bindTooltip(
+                `<div>
+                     200 km (jarak referensi, bukan jangkauan abu)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_7ae4e60c36781a9ffa2be500b34bcad1.addTo(map_8c24d4d57ee25a6ae62d6513340bf6f6);
+        
+    
+            var feature_group_5cc35ac71f8ae227b3574380d9487278 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var polygon_de998ef024eee786d68d8f85ed603a9f = L.polygon(
+                [[-6.102, 105.423], [-4.303858062195359, 103.40319999909138], [-4.1588204293152415, 103.54373032518379], [-4.024621317626664, 103.69467326721315], [-3.902004858865011, 103.8551895160806], [-3.7916509143569357, 104.0243877256828], [-3.694171339122585, 104.20132930458055], [-3.610106609458151, 104.38503347278856], [-3.5399228351495564, 104.57448256070427], [-3.484009175672596, 104.76862752419049], [-3.44267567760523, 104.96639364690282], [-3.4161515480289584, 105.1666863982565], [-3.4045838759586293, 105.36839741305243], [-3.408036810856977, 105.57041055686159], [-3.4264912041168394, 105.7716080398659], [-3.4598447160944215, 105.97087654105121]],
+                {"bubblingMouseEvents": true, "color": "#7c2d12", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f97316", "fillOpacity": 0.18, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 1}
+            ).addTo(feature_group_5cc35ac71f8ae227b3574380d9487278);
+        
+    
+            polygon_de998ef024eee786d68d8f85ed603a9f.bindTooltip(
+                `<div>
+                     Rata-rata angin 10 m, 8 hari: menuju 342 derajat, 32 km/jam. Perkiraan kasar arah, bukan sebaran abu terukur.
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_227e727f1955ab3aa853b12d4866952b = L.polyline(
+                [[-6.102, 105.423], [-3.5399228351495564, 104.57448256070427]],
+                {"bubblingMouseEvents": true, "color": "#7c2d12", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#7c2d12", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_5cc35ac71f8ae227b3574380d9487278);
+        
+    
+            feature_group_5cc35ac71f8ae227b3574380d9487278.addTo(map_8c24d4d57ee25a6ae62d6513340bf6f6);
+        
+    
+            var feature_group_ef3a3736e4ae92cbff1ac26caec113fc = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var marker_71fd873a2d5a57c33baf9c7545211875 = L.marker(
+                [-6.102, 105.423],
+                {
+}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+            var icon_00cfd2a7a259997f8617f1a241a29793 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "black",
+  "iconColor": "white",
+  "icon": "fire",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_71fd873a2d5a57c33baf9c7545211875.bindTooltip(
+                `<div>
+                     G. Anak Krakatau
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_71fd873a2d5a57c33baf9c7545211875.setIcon(icon_00cfd2a7a259997f8617f1a241a29793);
+            
+    
+            var circle_marker_2b28a8c88af70d41969bb51268e078c1 = L.circleMarker(
+                [-6.09, 105.92],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_fce0e1042698e06e17fc68d0deef9b63 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_285e353f34edb083429caed27e4383b4 = $(`<div id="html_285e353f34edb083429caed27e4383b4" style="width: 100.0%; height: 100.0%;"><b>Kab. Serang (pesisir Anyer-Cinangka)</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Hujan abu tipis; mata perih, tenggorokan sakit, sesak dada; sekolah terganggu</i><br>Bukti: Warga dan Pos PGA melaporkan abu pada malam 5 Sep 2026<br>Sumber: Kompas.com 6 Sep; Liputan6 6 Sep; Antara 6 Sep (media)<br>Jarak dari gunung: 55 km</div>`)[0];
+                popup_fce0e1042698e06e17fc68d0deef9b63.setContent(html_285e353f34edb083429caed27e4383b4);
+            
+        
+
+        circle_marker_2b28a8c88af70d41969bb51268e078c1.bindPopup(popup_fce0e1042698e06e17fc68d0deef9b63)
+        ;
+
+        
+    
+    
+            circle_marker_2b28a8c88af70d41969bb51268e078c1.bindTooltip(
+                `<div>
+                     Kab. Serang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_918c86ee833777edd1649083d63563d1 = L.circleMarker(
+                [-6.0, 106.02],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_ba92fd2984c4bd4764a7c98fd47a3883 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_e27f18eecf111c8ee97da0d1d18d884f = $(`<div id="html_e27f18eecf111c8ee97da0d1d18d884f" style="width: 100.0%; height: 100.0%;"><b>Kota Cilegon</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Hujan abu (pesisir)</i><br>Bukti: Pos PGA: angin ke timur membawa abu ke pesisir Serang, Pandeglang, Cilegon<br>Sumber: Antara 6 Sep 2026 (media)<br>Jarak dari gunung: 67 km</div>`)[0];
+                popup_ba92fd2984c4bd4764a7c98fd47a3883.setContent(html_e27f18eecf111c8ee97da0d1d18d884f);
+            
+        
+
+        circle_marker_918c86ee833777edd1649083d63563d1.bindPopup(popup_ba92fd2984c4bd4764a7c98fd47a3883)
+        ;
+
+        
+    
+    
+            circle_marker_918c86ee833777edd1649083d63563d1.bindTooltip(
+                `<div>
+                     Kota Cilegon
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_186106328a108cd4bb1960d317cda7ab = L.circleMarker(
+                [-6.31, 106.1],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_695f0bf4d2e520a568a8d7e24f58a2d2 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_5971da42fc4524791c9b06519aee85ca = $(`<div id="html_5971da42fc4524791c9b06519aee85ca" style="width: 100.0%; height: 100.0%;"><b>Kab. Pandeglang</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Hujan abu (pesisir)</i><br>Bukti: Sama dengan baris Cilegon (keterangan Pos PGA)<br>Sumber: Antara 6 Sep 2026 (media)<br>Jarak dari gunung: 78 km</div>`)[0];
+                popup_695f0bf4d2e520a568a8d7e24f58a2d2.setContent(html_5971da42fc4524791c9b06519aee85ca);
+            
+        
+
+        circle_marker_186106328a108cd4bb1960d317cda7ab.bindPopup(popup_695f0bf4d2e520a568a8d7e24f58a2d2)
+        ;
+
+        
+    
+    
+            circle_marker_186106328a108cd4bb1960d317cda7ab.bindTooltip(
+                `<div>
+                     Kab. Pandeglang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_914a81293ec23c62ae976708190a8659 = L.circleMarker(
+                [-6.18, 106.63],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_627b0e360cde15387caf702479db45ef = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_d7157ec442e7b1223f3b13e22d4ed8e7 = $(`<div id="html_d7157ec442e7b1223f3b13e22d4ed8e7" style="width: 100.0%; height: 100.0%;"><b>Tangerang (Kota/Kab., area Bandara Soekarno-Hatta)</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Abu dan partikulat; PM2,5 dan PM10 di atas batas aman (8 Sep)</i><br>Bukti: Judul Antara: sebagian besar Tangerang terdampak; Wamenkes mengukur PM di Soekarno-Hatta<br>Sumber: Antara 6 Sep; Kemenkes via RRI 9 Sep (resmi-dikutip)<br>Jarak dari gunung: 134 km</div>`)[0];
+                popup_627b0e360cde15387caf702479db45ef.setContent(html_d7157ec442e7b1223f3b13e22d4ed8e7);
+            
+        
+
+        circle_marker_914a81293ec23c62ae976708190a8659.bindPopup(popup_627b0e360cde15387caf702479db45ef)
+        ;
+
+        
+    
+    
+            circle_marker_914a81293ec23c62ae976708190a8659.bindTooltip(
+                `<div>
+                     Tangerang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0457347e203e9d4ac08cb2eeb12cf7fc = L.circleMarker(
+                [-5.43, 105.26],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_0c93a4eb86cb7c100c0bd5d2d1c049f9 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_0d9666d566e647c7c48a29aef297f7d4 = $(`<div id="html_0d9666d566e647c7c48a29aef297f7d4" style="width: 100.0%; height: 100.0%;"><b>Kota Bandar Lampung</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Jalan tertutup abu; penyemprotan jalan oleh Pemkot</i><br>Bukti: Pemkot memerintahkan BPBD dan Damkarmat menyemprot jalan protokol (5 Sep)<br>Sumber: Antara via Kompas Travel 6 Sep 2026 (resmi-dikutip)<br>Jarak dari gunung: 77 km</div>`)[0];
+                popup_0c93a4eb86cb7c100c0bd5d2d1c049f9.setContent(html_0d9666d566e647c7c48a29aef297f7d4);
+            
+        
+
+        circle_marker_0457347e203e9d4ac08cb2eeb12cf7fc.bindPopup(popup_0c93a4eb86cb7c100c0bd5d2d1c049f9)
+        ;
+
+        
+    
+    
+            circle_marker_0457347e203e9d4ac08cb2eeb12cf7fc.bindTooltip(
+                `<div>
+                     Kota Bandar Lampung
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_139bf0af8db5efccdf9f538ca7668e65 = L.circleMarker(
+                [-5.49, 104.63],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_5afe6150a749977bd3abbba2964a7db3 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_081262c2e6ee44bdb158d2e73bfa95e4 = $(`<div id="html_081262c2e6ee44bdb158d2e73bfa95e4" style="width: 100.0%; height: 100.0%;"><b>Kab. Tanggamus</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Hujan abu; abu di lantai rumah; anak batuk (laporan warga)</i><br>Bukti: Laporan warga Tanggamus 5 Sep 2026<br>Sumber: Liputan6 5 Sep 2026 (media)<br>Jarak dari gunung: 111 km</div>`)[0];
+                popup_5afe6150a749977bd3abbba2964a7db3.setContent(html_081262c2e6ee44bdb158d2e73bfa95e4);
+            
+        
+
+        circle_marker_139bf0af8db5efccdf9f538ca7668e65.bindPopup(popup_5afe6150a749977bd3abbba2964a7db3)
+        ;
+
+        
+    
+    
+            circle_marker_139bf0af8db5efccdf9f538ca7668e65.bindTooltip(
+                `<div>
+                     Kab. Tanggamus
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ffd0eaf3fb0d8deb6c672a5f2d29ed5d = L.circleMarker(
+                [-5.2, 103.93],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_f69356b25def8131479470ddd0e10b6e = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_6411d3c3a0861e63d34e62f9c722cab6 = $(`<div id="html_6411d3c3a0861e63d34e62f9c722cab6" style="width: 100.0%; height: 100.0%;"><b>Kab. Pesisir Barat</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Hujan abu; udara berkabut; anak batuk (laporan warga)</i><br>Bukti: Laporan warga Pesisir Tengah 5 Sep 2026<br>Sumber: Liputan6 5 Sep 2026 (media)<br>Jarak dari gunung: 193 km</div>`)[0];
+                popup_f69356b25def8131479470ddd0e10b6e.setContent(html_6411d3c3a0861e63d34e62f9c722cab6);
+            
+        
+
+        circle_marker_ffd0eaf3fb0d8deb6c672a5f2d29ed5d.bindPopup(popup_f69356b25def8131479470ddd0e10b6e)
+        ;
+
+        
+    
+    
+            circle_marker_ffd0eaf3fb0d8deb6c672a5f2d29ed5d.bindTooltip(
+                `<div>
+                     Kab. Pesisir Barat
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bb886fce741a02407c61a06d38543895 = L.circleMarker(
+                [-5.36, 104.97],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_ffce347ad32e91fd6eee61d7b79f1058 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_16feebd14824d8638bd42d1e1ca6b0e2 = $(`<div id="html_16feebd14824d8638bd42d1e1ca6b0e2" style="width: 100.0%; height: 100.0%;"><b>Kab. Pringsewu</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Hujan abu; lantai rumah kotor</i><br>Bukti: Laporan warga 5 Sep 2026<br>Sumber: Instruksi.co.id 5 Sep 2026 (media)<br>Jarak dari gunung: 97 km</div>`)[0];
+                popup_ffce347ad32e91fd6eee61d7b79f1058.setContent(html_16feebd14824d8638bd42d1e1ca6b0e2);
+            
+        
+
+        circle_marker_bb886fce741a02407c61a06d38543895.bindPopup(popup_ffce347ad32e91fd6eee61d7b79f1058)
+        ;
+
+        
+    
+    
+            circle_marker_bb886fce741a02407c61a06d38543895.bindTooltip(
+                `<div>
+                     Kab. Pringsewu
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0a3384fab8f4c952086b4239a33eaa96 = L.circleMarker(
+                [-5.73, 105.58],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_6648d7dcbf0a74185fbd5dca88299ab6 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_8616a09acc4dcfcfeebfd35b8a51c8c8 = $(`<div id="html_8616a09acc4dcfcfeebfd35b8a51c8c8" style="width: 100.0%; height: 100.0%;"><b>Kab. Lampung Selatan</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Peningkatan kunjungan ISPA (normal ±25 kasus per hari menurut Dinkes setempat)</i><br>Bukti: Dinkes Lampung Selatan mengaitkan kenaikan dengan paparan abu<br>Sumber: Akurasi.id 9 Sep 2026 (media)<br>Jarak dari gunung: 45 km</div>`)[0];
+                popup_6648d7dcbf0a74185fbd5dca88299ab6.setContent(html_8616a09acc4dcfcfeebfd35b8a51c8c8);
+            
+        
+
+        circle_marker_0a3384fab8f4c952086b4239a33eaa96.bindPopup(popup_6648d7dcbf0a74185fbd5dca88299ab6)
+        ;
+
+        
+    
+    
+            circle_marker_0a3384fab8f4c952086b4239a33eaa96.bindTooltip(
+                `<div>
+                     Kab. Lampung Selatan
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_385e1c100eb6b5d3d66a2dbae6b24dbb = L.circleMarker(
+                [-6.21, 106.85],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62828", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_4f058ff7765ef2621e428f7a121192ce = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_f8d0b1557b3bf400a7766555e73a4a63 = $(`<div id="html_f8d0b1557b3bf400a7766555e73a4a63" style="width: 100.0%; height: 100.0%;"><b>DKI Jakarta</b><br>A. Dilaporkan terdampak (hujan abu di permukaan)<br><i>Hujan abu; ISPU 96-104 (9 Sep)</i><br>Bukti: NASA (via detik) menyebut hujan abu melanda Jakarta; Kemenkes memantau ISPU<br>Sumber: detik/NASA 10 Sep; Kemenkes via Headline 11 Sep (resmi-dikutip)<br>Jarak dari gunung: 158 km</div>`)[0];
+                popup_4f058ff7765ef2621e428f7a121192ce.setContent(html_f8d0b1557b3bf400a7766555e73a4a63);
+            
+        
+
+        circle_marker_385e1c100eb6b5d3d66a2dbae6b24dbb.bindPopup(popup_4f058ff7765ef2621e428f7a121192ce)
+        ;
+
+        
+    
+    
+            circle_marker_385e1c100eb6b5d3d66a2dbae6b24dbb.bindTooltip(
+                `<div>
+                     DKI Jakarta
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bb042466f6a2dfd864754eba21eb458f = L.circleMarker(
+                [-6.6, 106.8],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#fcbf49", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_9b5f385931adb7002a51d23cead990d7 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_1fe0c1429caf1061dc7fd50a062e5cff = $(`<div id="html_1fe0c1429caf1061dc7fd50a062e5cff" style="width: 100.0%; height: 100.0%;"><b>Kab. Bogor</b><br>C. Belum terverifikasi silang<br><i>Hujan abu (belum terverifikasi silang)</i><br>Bukti: Hanya agregator dan kompilasi laporan warga<br>Sumber: Blog ITERA 6 Sep (agregator); Oposisi Cerdas 6 Sep (agregator)<br>Jarak dari gunung: 162 km</div>`)[0];
+                popup_9b5f385931adb7002a51d23cead990d7.setContent(html_1fe0c1429caf1061dc7fd50a062e5cff);
+            
+        
+
+        circle_marker_bb042466f6a2dfd864754eba21eb458f.bindPopup(popup_9b5f385931adb7002a51d23cead990d7)
+        ;
+
+        
+    
+    
+            circle_marker_bb042466f6a2dfd864754eba21eb458f.bindTooltip(
+                `<div>
+                     Kab. Bogor
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7d85f179326466f33b506bbba0b7a2b9 = L.circleMarker(
+                [-6.4, 106.82],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#fcbf49", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_4bc5a7ee1449203bfa90d6aca807e858 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_d0b630880ea874d8a510d4ee06eeb452 = $(`<div id="html_d0b630880ea874d8a510d4ee06eeb452" style="width: 100.0%; height: 100.0%;"><b>Kota Depok</b><br>C. Belum terverifikasi silang<br><i>Hujan abu (belum terverifikasi silang)</i><br>Bukti: Kompilasi laporan warga di media sosial<br>Sumber: Oposisi Cerdas 6 Sep 2026 (agregator)<br>Jarak dari gunung: 158 km</div>`)[0];
+                popup_4bc5a7ee1449203bfa90d6aca807e858.setContent(html_d0b630880ea874d8a510d4ee06eeb452);
+            
+        
+
+        circle_marker_7d85f179326466f33b506bbba0b7a2b9.bindPopup(popup_4bc5a7ee1449203bfa90d6aca807e858)
+        ;
+
+        
+    
+    
+            circle_marker_7d85f179326466f33b506bbba0b7a2b9.bindTooltip(
+                `<div>
+                     Kota Depok
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d2dd70bd5581ad568b275972144e0854 = L.circleMarker(
+                [-6.29, 106.71],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#fcbf49", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_31a0ed0894bb2fdf4e1716d64a245368 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_9ef54b2b688c4d2fba85a2cfcb4df58a = $(`<div id="html_9ef54b2b688c4d2fba85a2cfcb4df58a" style="width: 100.0%; height: 100.0%;"><b>Kota Tangerang Selatan</b><br>C. Belum terverifikasi silang<br><i>Hujan abu (belum terverifikasi silang)</i><br>Bukti: Hanya agregator<br>Sumber: Blog ITERA 6 Sep 2026 (agregator)<br>Jarak dari gunung: 144 km</div>`)[0];
+                popup_31a0ed0894bb2fdf4e1716d64a245368.setContent(html_9ef54b2b688c4d2fba85a2cfcb4df58a);
+            
+        
+
+        circle_marker_d2dd70bd5581ad568b275972144e0854.bindPopup(popup_31a0ed0894bb2fdf4e1716d64a245368)
+        ;
+
+        
+    
+    
+            circle_marker_d2dd70bd5581ad568b275972144e0854.bindTooltip(
+                `<div>
+                     Kota Tangerang Selatan
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_023adfc48fd2c2dbd752ee2724a2edb9 = L.circleMarker(
+                [-6.82, 107.14],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#fcbf49", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_3c3de6e81fac73898cba3c0594f4802e = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_3bfdf0f7e7cd7e9b1ec4ca5cdfaa21c3 = $(`<div id="html_3bfdf0f7e7cd7e9b1ec4ca5cdfaa21c3" style="width: 100.0%; height: 100.0%;"><b>Kab. Cianjur</b><br>C. Belum terverifikasi silang<br><i>Disebut hujan abu tebal (belum terverifikasi silang)</i><br>Bukti: Hanya agregator yang mengutip BPBD Cianjur<br>Sumber: Blog ITERA 6 Sep 2026 (agregator)<br>Jarak dari gunung: 206 km</div>`)[0];
+                popup_3c3de6e81fac73898cba3c0594f4802e.setContent(html_3bfdf0f7e7cd7e9b1ec4ca5cdfaa21c3);
+            
+        
+
+        circle_marker_023adfc48fd2c2dbd752ee2724a2edb9.bindPopup(popup_3c3de6e81fac73898cba3c0594f4802e)
+        ;
+
+        
+    
+    
+            circle_marker_023adfc48fd2c2dbd752ee2724a2edb9.bindTooltip(
+                `<div>
+                     Kab. Cianjur
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5f4bc91d0358422663f8095c7ef73d70 = L.circleMarker(
+                [-6.92, 106.93],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#fcbf49", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_dc87f592e93409b81901d31c6c391142 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_22d4d82402190572524bb3c1e0e3a877 = $(`<div id="html_22d4d82402190572524bb3c1e0e3a877" style="width: 100.0%; height: 100.0%;"><b>Kab. Sukabumi</b><br>C. Belum terverifikasi silang<br><i>Hujan abu (belum terverifikasi silang)</i><br>Bukti: Kompilasi laporan warga<br>Sumber: Oposisi Cerdas 6 Sep 2026 (agregator)<br>Jarak dari gunung: 190 km</div>`)[0];
+                popup_dc87f592e93409b81901d31c6c391142.setContent(html_22d4d82402190572524bb3c1e0e3a877);
+            
+        
+
+        circle_marker_5f4bc91d0358422663f8095c7ef73d70.bindPopup(popup_dc87f592e93409b81901d31c6c391142)
+        ;
+
+        
+    
+    
+            circle_marker_5f4bc91d0358422663f8095c7ef73d70.bindTooltip(
+                `<div>
+                     Kab. Sukabumi
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_be6ba13ba16aece905ace7c290c404fa = L.circleMarker(
+                [-6.85, 107.45],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#fcbf49", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_ebbde3af53d763f005f8b6f9050aada6 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_f4a78481c607b765ed30a4e23ce75961 = $(`<div id="html_f4a78481c607b765ed30a4e23ce75961" style="width: 100.0%; height: 100.0%;"><b>Kab. Bandung Barat</b><br>C. Belum terverifikasi silang<br><i>Hujan abu (belum terverifikasi silang)</i><br>Bukti: Kompilasi laporan warga<br>Sumber: Oposisi Cerdas 6 Sep 2026 (agregator)<br>Jarak dari gunung: 239 km</div>`)[0];
+                popup_ebbde3af53d763f005f8b6f9050aada6.setContent(html_f4a78481c607b765ed30a4e23ce75961);
+            
+        
+
+        circle_marker_be6ba13ba16aece905ace7c290c404fa.bindPopup(popup_ebbde3af53d763f005f8b6f9050aada6)
+        ;
+
+        
+    
+    
+            circle_marker_be6ba13ba16aece905ace7c290c404fa.bindTooltip(
+                `<div>
+                     Kab. Bandung Barat
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ab84b989096ac9f0542115cd34c091b6 = L.circleMarker(
+                [-3.8, 102.26],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f77f00", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_29420c73f256bf1071bdefe8afc33192 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_4044bd6d508c9e4449252e14a95fa8f4 = $(`<div id="html_4044bd6d508c9e4449252e14a95fa8f4" style="width: 100.0%; height: 100.0%;"><b>Kota Bengkulu</b><br>B. Terpantau di atmosfer (belum ada bukti permukaan)<br><i>Abu terpantau di atmosfer; belum ada laporan abu di permukaan</i><br>Bukti: Badan Geologi: abu menyebar di atmosfer ke Bengkulu (VAAC Darwin, Himawari-9)<br>Sumber: Kompas Bandung 7 Sep; CNN Indonesia 6 Sep (resmi-dikutip)<br>Jarak dari gunung: 434 km</div>`)[0];
+                popup_29420c73f256bf1071bdefe8afc33192.setContent(html_4044bd6d508c9e4449252e14a95fa8f4);
+            
+        
+
+        circle_marker_ab84b989096ac9f0542115cd34c091b6.bindPopup(popup_29420c73f256bf1071bdefe8afc33192)
+        ;
+
+        
+    
+    
+            circle_marker_ab84b989096ac9f0542115cd34c091b6.bindTooltip(
+                `<div>
+                     Kota Bengkulu
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ae680b60bc81518935132a762b239ac3 = L.circleMarker(
+                [-2.99, 104.76],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6c757d", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_15e8f4f9c6fa75426df40287b8675b32 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_0cb15f0315c380b2c0a2be5c004143e7 = $(`<div id="html_0cb15f0315c380b2c0a2be5c004143e7" style="width: 100.0%; height: 100.0%;"><b>Kota Palembang (Sumatera Selatan)</b><br>D. Pembanding<br><i>Tidak ada laporan abu Krakatau. CATATAN: sedang ada kabut asap karhutla yang juga menaikkan ISPA, jadi bukan pembanding bersih</i><br>Bukti: Tidak ada laporan abu<br>Sumber: Catatan karhutla dari v3 (angka belum diverifikasi ulang dan tidak dipakai) (catatan)<br>Jarak dari gunung: 354 km</div>`)[0];
+                popup_15e8f4f9c6fa75426df40287b8675b32.setContent(html_0cb15f0315c380b2c0a2be5c004143e7);
+            
+        
+
+        circle_marker_ae680b60bc81518935132a762b239ac3.bindPopup(popup_15e8f4f9c6fa75426df40287b8675b32)
+        ;
+
+        
+    
+    
+            circle_marker_ae680b60bc81518935132a762b239ac3.bindTooltip(
+                `<div>
+                     Kota Palembang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_502342d4284250df34c92c0ec60ac0ef = L.circleMarker(
+                [-6.99, 110.42],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6c757d", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ef3a3736e4ae92cbff1ac26caec113fc);
+        
+    
+        var popup_f3cf54908a94969a4da0e90ef973de68 = L.popup({
+  "maxWidth": 340,
+});
+
+        
+            
+                var html_fcd208cb80065d5736993ceb01096e18 = $(`<div id="html_fcd208cb80065d5736993ceb01096e18" style="width: 100.0%; height: 100.0%;"><b>Kota Semarang (Jawa Tengah)</b><br>D. Pembanding<br><i>Tidak ada laporan abu. CATATAN: BMKG menyebut model abu mendekati ruang udara Jawa Tengah, belum terbukti</i><br>Bukti: Tidak ada laporan abu<br>Sumber: Liputan6 7 Sep 2026 (BMKG) (media)<br>Jarak dari gunung: 561 km</div>`)[0];
+                popup_f3cf54908a94969a4da0e90ef973de68.setContent(html_fcd208cb80065d5736993ceb01096e18);
+            
+        
+
+        circle_marker_502342d4284250df34c92c0ec60ac0ef.bindPopup(popup_f3cf54908a94969a4da0e90ef973de68)
+        ;
+
+        
+    
+    
+            circle_marker_502342d4284250df34c92c0ec60ac0ef.bindTooltip(
+                `<div>
+                     Kota Semarang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_ef3a3736e4ae92cbff1ac26caec113fc.addTo(map_8c24d4d57ee25a6ae62d6513340bf6f6);
+        
+    
+            var layer_control_7f0cba9b90c6e76cbc44694c9051359f_layers = {
+                base_layers : {
+                    "CARTO Positron" : tile_layer_48dd8609cd8a178c2f766756044c574e,
+                    "CARTO Voyager" : tile_layer_2cc8c5974e0f22989b9b5786016cf934,
+                    "Esri Satelit" : tile_layer_b111c1a4676f8a5ae5f033f1b3b08920,
+                    "OpenTopoMap" : tile_layer_edaa37ef826147f280af7b3f61042d7b,
+                    "OpenStreetMap (butuh Referer; bisa 403 di Colab)" : tile_layer_c6b5ff6ea1c0c4c8b69d5c90cbe0cf86,
+                },
+                overlays :  {
+                    "Cincin jarak acuan" : feature_group_7ae4e60c36781a9ffa2be500b34bcad1,
+                    "Sektor arah angin 04-11 Sep (data angin, BUKAN pengamatan abu)" : feature_group_5cc35ac71f8ae227b3574380d9487278,
+                    "Wilayah (warna = tingkat bukti)" : feature_group_ef3a3736e4ae92cbff1ac26caec113fc,
+                },
+            };
+            let layer_control_7f0cba9b90c6e76cbc44694c9051359f = L.control.layers(
+                layer_control_7f0cba9b90c6e76cbc44694c9051359f_layers.base_layers,
+                layer_control_7f0cba9b90c6e76cbc44694c9051359f_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_8c24d4d57ee25a6ae62d6513340bf6f6);
+
+        
+</script>
+</html>

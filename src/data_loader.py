@@ -48,6 +48,8 @@ def fmt_int(x) -> str:
 
 
 def inject_css() -> None:
+    from src.musik import pasang_musik
+    pasang_musik()
     if CSS_PATH.exists():
         st.markdown(f"<style>{CSS_PATH.read_text(encoding='utf-8')}</style>",
                     unsafe_allow_html=True)

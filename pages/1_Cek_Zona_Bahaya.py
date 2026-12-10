@@ -21,6 +21,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from src import config as cfg
+from src.peta_dasar import peta_folium  # noqa: E402
 from src import data_loader as dl
 from src import geo_utils as gu
 from src import spatial_risk as sr
@@ -174,7 +175,7 @@ def _penanda_klaster(m, daftar, maks=60):
 
 
 def _peta_hulu(lat, lon, daftar):
-    m = folium.Map(location=(lat, lon), zoom_start=9, tiles="CartoDB positron")
+    m = peta_folium(location=(lat, lon), zoom_start=9)
     folium.Marker((lat, lon), tooltip="Lokasi Anda").add_to(m)
     for km in cfg.RADIUS_HULU_KM:
         folium.Circle((lat, lon), radius=km * 1000, color="#2B5F75", weight=2,
@@ -184,7 +185,7 @@ def _peta_hulu(lat, lon, daftar):
 
 
 def _peta_hilir(lat, lon, angin, daftar):
-    m = folium.Map(location=(lat, lon), zoom_start=6, tiles="CartoDB positron")
+    m = peta_folium(location=(lat, lon), zoom_start=6)
     folium.Marker((lat, lon), tooltip="Lokasi Anda").add_to(m)
     menuju = (angin or {}).get("arah_menuju")
     if menuju is not None and not pd.isna(menuju):

@@ -14,7 +14,7 @@ except Exception:          # python-dotenv opsional saat deploy (Secrets sudah d
 # ---------- Zona waktu dan jendela data ----------
 TZ = ZoneInfo("Asia/Jakarta")
 ROLLING_DAYS = 180              # jendela tepat 180 hari ke belakang dari hari eksekusi (WIB)
-FIRMS_MAX_HARI = 10             # maks hari per permintaan FIRMS
+FIRMS_MAX_HARI = 5             # maks hari per permintaan FIRMS
 SP_MIN_UMUR_HARI = 45           # data lebih tua dari ini -> VIIRS_SNPP_SP; yang lebih baru -> VIIRS_SNPP_NRT
 SUMBER_SP, SUMBER_NRT = "VIIRS_SNPP_SP", "VIIRS_SNPP_NRT"
 

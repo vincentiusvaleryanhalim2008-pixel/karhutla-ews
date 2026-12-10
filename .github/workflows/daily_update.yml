@@ -1,0 +1,68 @@
+name: Pembaruan Data Harian
+
+on:
+  schedule:
+    - cron: "0 21 * * *"        # 21:00 UTC = 04:00 WIB (beri jeda >3 jam agar NRT hari kemarin lengkap)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Unduh ulang seluruh jendela 180 hari"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Pasang dependensi pipeline + prakiraan
+        run: |
+          python -m pip install --upgrade pip
+          pip install "pandas>=2.1" "numpy>=1.26" "pyarrow>=15.0" "requests>=2.31" "python-dotenv>=1.0" "tzdata>=2024.1" \
+                      "geopandas>=0.14" "shapely>=2.0" "pyproj>=3.6" "scikit-learn>=1.4" "lightgbm>=4.3"
+
+      - name: Unduh data (FIRMS + cuaca)
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+          NOMINATIM_USER_AGENT: ${{ secrets.NOMINATIM_USER_AGENT }}
+        run: python scripts/update_data.py ${{ inputs.force && '--force' || '' }}
+
+      # always(): prakiraan tetap dicoba memakai data terakhir yang ada walau unduhan sebagian gagal
+      - name: Bangun prakiraan 30 hari + metrik
+        if: always()
+        run: python -m src.forecast_30d
+
+      # always(): bagian yang sukses tetap di-commit walau bagian lain gagal (job tetap merah)
+      - name: Commit hasil
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # .gitignore menolak data/*.parquet, jadi wajib git add -f
+          for f in data/firms_6m.parquet data/cakupan_harian.parquet data/weather_6m.parquet \
+                   data/forecast_30d.parquet data/metrics.json data/provinsi38.geojson; do
+            [ -f "$f" ] && git add -f "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan data."
+            exit 0
+          fi
+          git commit -m "data: pembaruan harian $(TZ=Asia/Jakarta date +%F)"
+          for i in 1 2 3; do
+            git pull --rebase origin "${{ github.ref_name }}" && git push && break
+            sleep 5
+          done

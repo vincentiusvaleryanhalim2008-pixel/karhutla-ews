@@ -1,202 +1,141 @@
-"""Beranda: ringkasan 5 tahap terpisah, status cakupan data, keterbatasan."""
-from __future__ import annotations
+"""Cek Asap: satu halaman, data langsung (FIRMS NOAA-20/21 + Open-Meteo)."""
+import io
+import math
 
-from pathlib import Path
-
+import folium
 import pandas as pd
-import plotly.graph_objects as go
+import requests
 import streamlit as st
+from streamlit_folium import st_folium
 
 from src import config as cfg
-from src import data_loader as dl
-from src import spatial_risk as sr
+from src.geo_utils import bearing_deg, haversine_km, selisih_sudut, tujuan_km
+from src.musik import pasang_musik
+from src.peta_dasar import peta_folium
 
-st.set_page_config(page_title="Jejak Asap: dari Krakatau ke Karhutla", page_icon="🌫️",
-                   layout="wide", initial_sidebar_state="expanded")
-dl.inject_css()
-
-info = dl.muat_semua()
-data = info["data"]
-cak = dl.ringkas_cakupan(data.get("cakupan"))
-opsional = dl.lapisan_opsional()
-
-# ------------------------------------------------------------------ sidebar
-with st.sidebar:
-    st.markdown("### Jejak Asap")
-    st.caption("Humaniora Digital: rantai bukti 5 tahap, dari abu Anak Krakatau ke karhutla Indonesia.")
-    st.markdown(f"**Waktu acuan data:** {data['ref']:%d-%m-%Y %H:%M} WIB")
-    if info["demo"]:
-        st.error(dl.LABEL_DEMO)
-    for berkas, label in [("pages/1_Cek_Zona_Bahaya.py", "Cek Zona Bahaya"),
-                          ("pages/2_Peta_Koridor_Asap.py", "Peta Koridor Asap"),
-                          ("pages/3_Prakiraan_30_Hari.py", "Prakiraan 30 Hari"),
-                          ("pages/4_Humaniora_Digital.py", "Humaniora Digital")]:
-        if Path(berkas).exists():
-            st.page_link(berkas, label=label)
-
-# ------------------------------------------------------------------ kepala
-st.title("Dari abu gunung api ke asap kebakaran: mengikuti jejaknya satu tahap demi satu tahap")
-st.markdown(
-    '<p class="lead">Situs ini meminjam cara membaca persebaran abu Anak Krakatau '
-    "(sumber, arah angin, wilayah yang dilalui) untuk melihat asap kebakaran hutan dan lahan "
-    "di Indonesia. Setiap tahap punya data dan batasnya sendiri, dan tidak digabung menjadi satu angka.</p>",
-    unsafe_allow_html=True,
-)
-dl.banner_demo(info)
-
-# ------------------------------------------------------------------ status cakupan
-st.header("Seberapa lengkap datanya hari ini")
-
-t24 = dl.titik_terakhir(data, 24)
-t72 = dl.titik_terakhir(data, 72)
+MATA_ANGIN = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"]
 
 
-def _tampil_titik(t):
-    if t["n"] is None:
-        return "tidak ada data"
-    return f"≥ {dl.fmt_int(t['n'])}" if t["batas_bawah"] else dl.fmt_int(t["n"])
+def mata_angin(d: float) -> str:
+    return MATA_ANGIN[int((d + 22.5) // 45) % 8]
 
 
-c1, c2, c3, c4 = st.columns(4)
-if cak["tersedia"]:
-    c1.metric("Hari data sah", f"{cak['n_ok']} dari {cak['n_hari']}",
-              help="Hanya hari berstatus 'ok' yang dipakai menghitung. Hari ini selalu parsial.")
-    c2.metric("Hari gagal diunduh", cak["n_gagal"] + cak["n_belum"],
-              help="Hari gagal atau belum tersedia dibiarkan kosong, bukan dianggap nol deteksi.")
-    c3.metric("Hari lengkap terakhir", dl.tgl_id(cak["tgl_lengkap_terakhir"]))
-else:
-    c1.metric("Hari data sah", "tidak ada data")
-    c2.metric("Hari gagal diunduh", "tidak ada data")
-    c3.metric("Hari lengkap terakhir", "tidak ada data")
-c4.metric("Titik panas 72 jam terakhir", _tampil_titik(t72),
-          help="Tanda ≥ berarti batas bawah: ada hari di jendela itu yang datanya tidak lengkap.")
-st.caption(
-    "Titik panas dihitung dari satelit VIIRS S-NPP, konfidensi rendah dibuang. "
-    f"24 jam terakhir: {_tampil_titik(t24)}. Tanggal memakai WIB."
-)
+@st.cache_data(ttl=86400, show_spinner=False)
+def cari_tempat(nama: str) -> list:
+    r = requests.get("https://geocoding-api.open-meteo.com/v1/search", timeout=20,
+                     params={"name": nama, "count": 5, "language": "id", "countryCode": "ID"})
+    r.raise_for_status()
+    return r.json().get("results", [])
 
-# grafik harian 60 hari terakhir; hari gagal = celah, bukan nol
-cakupan_df = data.get("cakupan")
-if cakupan_df is not None and len(cakupan_df):
-    c = cakupan_df.copy()
-    c["tanggal"] = pd.to_datetime(c["tanggal"])
-    c = c.sort_values("tanggal").tail(60)
-    c["n"] = pd.to_numeric(c["n_deteksi"], errors="coerce")
-    hari_ini = pd.Timestamp(cfg.hari_ini_wib())
-    penuh = c[(c["tanggal"] < hari_ini) & (c["status"].astype(str) == "ok")]
-    parsial = c[(c["tanggal"] >= hari_ini) & (c["status"].astype(str) == "ok")]
-    gagal = c[c["status"].astype(str) != "ok"]
-    fig = go.Figure()
-    fig.add_bar(x=penuh["tanggal"], y=penuh["n"], name="Hari lengkap", marker_color="#2B5F75")
-    if len(parsial):
-        fig.add_bar(x=parsial["tanggal"], y=parsial["n"], name="Hari ini (parsial)", marker_color="#9DB7C2")
-    if len(gagal):
-        fig.add_scatter(x=gagal["tanggal"], y=[0] * len(gagal), mode="markers", name="Data tidak ada",
-                        marker=dict(symbol="x", size=9, color="#B4381C"))
-    fig.update_layout(
-        title="Jumlah deteksi titik panas per hari (60 hari terakhir)" + (" - DEMO" if info["demo"] else ""),
-        height=300, margin=dict(l=10, r=10, t=50, b=10), bargap=0.15,
-        yaxis_title="deteksi", legend=dict(orientation="h", y=-0.2),
-        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-    )
-    st.plotly_chart(fig, use_container_width=True)
-    if len(gagal):
-        st.caption("Tanda ✕ menandai hari tanpa data: nilainya tidak diketahui, bukan nol.")
-else:
-    st.info("Tabel cakupan harian tidak tersedia, sehingga grafik harian tidak ditampilkan.")
 
-with st.expander("Status berkas data"):
-    st.dataframe(pd.DataFrame(dl.status_berkas(info)), hide_index=True, use_container_width=True)
-    st.caption("Lapisan gambut, kepadatan penduduk (BPS), dan fasilitas (OSM) belum ada; "
-               "bagian yang memakainya ditampilkan sebagai 'tidak tersedia', tidak diisi perkiraan.")
+@st.cache_data(ttl=1800, show_spinner="Mengambil titik api terbaru...")
+def titik_api() -> pd.DataFrame:
+    """Gagal atau kosong se-Indonesia = galat (tidak di-cache, tidak dianggap aman)."""
+    key = cfg.get_secret("FIRMS_MAP_KEY")
+    if not key:
+        raise RuntimeError("FIRMS_MAP_KEY belum diisi di Secrets.")
+    area = ",".join(str(x) for x in cfg.BBOX_IDN)
+    hasil = []
+    for satelit in ("VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT"):
+        try:
+            r = requests.get(f"{cfg.URL_FIRMS}/area/csv/{key}/{satelit}/{area}/2", timeout=60)
+            if r.ok and r.text.startswith("latitude"):
+                hasil.append(pd.read_csv(io.StringIO(r.text), dtype={"confidence": str}))
+        except requests.RequestException:
+            pass  # pesan galat memuat URL berkunci, jangan dicetak
+    df = pd.concat(hasil) if hasil else pd.DataFrame()
+    if df.empty:
+        raise RuntimeError("Data titik api sedang tidak bisa diambil.")
+    return df[df.confidence.str.lower() != "l"]
 
-# ------------------------------------------------------------------ lima tahap
-st.header("Lima tahap, masing-masing berdiri sendiri")
-st.markdown("Lolos satu tahap tidak berarti lolos tahap berikutnya. Kuat-lemahnya bukti berbeda di setiap tahap.")
 
-ada_hs = data.get("hs") is not None
-ada_cuaca = data.get("cuaca") is not None and len(data["cuaca"]) > 0
-tahap = [
-    ("1. Titik panas",
-     "Anomali panas dari satelit pada tanggal dan lokasi tertentu.",
-     "Bukan kebakaran pasti, bukan luas terbakar, bukan paparan asap.",
-     "ok" if ada_hs else "kosong", "Data harian tersedia" if ada_hs else "Tidak ada data"),
-    ("2. Arah angin dan persebaran",
-     "Ke mana angin membawa asap: rata-rata vektor angin harian lalu sektor sebaran dari tiap sumber.",
-     "Bukan pengukuran asap. Angin hanya dari titik pusat provinsi, kasar.",
-     "sebagian" if ada_cuaca else "kosong",
-     "Cuaca provinsi tersedia, model sektor heuristik" if ada_cuaca else "Cuaca tidak ada, angin cadangan 315°"),
-    ("3. Paparan wilayah",
-     "Wilayah mana yang berada di jalur sebaran, diberi skor Hulu (dekat sumber) dan Hilir (searah angin), terpisah.",
-     "Bukan jumlah orang terpapar. Skor belum dikalibrasi.",
-     "sebagian",
-     "Sebagian: lapisan gambut, penduduk, fasilitas "
-     + ("lengkap" if all(opsional.values()) else "belum seluruhnya ada")),
-    ("4. Kualitas udara permukaan",
-     "PM2.5 dan AQI di lokasi yang Anda cari, diambil saat pencarian.",
-     "Tidak ada riwayat. Data model, bukan stasiun ukur di lokasi Anda.",
-     "sebagian", "Hanya nilai terkini saat lokasi dicari"),
-    ("5. Dampak kesehatan",
-     "Panduan umum menurut tingkat paparan.",
-     "Bukan bukti sebab-akibat; ISPA punya banyak penyebab.",
-     "kosong", "Tidak ada data kesehatan"),
-]
-label_chip = {"ok": "tersedia", "sebagian": "sebagian", "kosong": "kosong"}
-kolom = st.columns(5)
-for kol, (judul, ukur, bukan, st_, ket) in zip(kolom, tahap):
-    with kol:
-        st.markdown(
-            f'<div class="tahap s-{st_}"><h4>{judul}</h4>'
-            f'<span class="chip {st_}">{label_chip[st_]}</span>'
-            f'<p class="ukur"><b>Mengukur:</b> {ukur}</p>'
-            f'<p class="bukan"><b>Bukan:</b> {bukan}</p>'
-            f'<p class="catatan">{ket}</p></div>',
-            unsafe_allow_html=True,
-        )
+@st.cache_data(ttl=900, show_spinner=False)
+def angin(lat: float, lon: float) -> list:
+    """Angin saat ini di kisi 5x5 sekitar lokasi; indeks 12 = lokasi itu sendiri."""
+    kisi = [(lat + i * 0.6, lon + j * 0.6) for i in range(-2, 3) for j in range(-2, 3)]
+    r = requests.get(cfg.URL_OM_PRAKIRAAN, timeout=30, params={
+        "latitude": ",".join(f"{a:.3f}" for a, _ in kisi),
+        "longitude": ",".join(f"{b:.3f}" for _, b in kisi),
+        "current": "wind_speed_10m,wind_direction_10m"})
+    r.raise_for_status()
+    return [(a, b, x["current"]["wind_direction_10m"], x["current"]["wind_speed_10m"])
+            for (a, b), x in zip(kisi, r.json())]
 
-st.markdown("")
-st.markdown(
-    "**Kekuatan bukti dari kasus abu Anak Krakatau:** tahap 1-2 kuat, tahap 3-4 sebagian, "
-    "tahap 5 hanya kesamaan waktu, bukan sebab-akibat. Pola yang sama dipakai di sini, "
-    "dengan batas yang sama."
-)
 
-# ------------------------------------------------------------------ prakiraan ringkas status
-metrik = info.get("metrik")
-prak = info.get("prakiraan")
-with st.expander("Status prakiraan 30 hari"):
-    if prak is None or len(prak) == 0:
-        st.write("Prakiraan 30 hari tidak tersedia.")
-    else:
-        n_ok = int((prak["status"].astype(str) == "ok").sum())
-        n_prov = prak.loc[prak["status"].astype(str) == "ok", "provinsi"].nunique()
-        st.write(f"Prakiraan tersedia untuk {n_prov} provinsi ({n_ok} baris berstatus ok). "
-                 "Minggu ke-3 mencakup H+15 s.d. H+21 dan minggu ke-4 H+22 s.d. H+30; "
-                 "kategori bersifat relatif per provinsi dan peluangnya belum diverifikasi.")
-    if metrik is None:
-        st.write("Metrik evaluasi model tidak tersedia.")
-    else:
-        st.write("Hasil evaluasi ditampilkan apa adanya, termasuk bila model tidak lebih baik "
-                 "dari pembanding. Rincian ada di halaman Prakiraan 30 Hari.")
+def halaman() -> None:
+    st.title("🔥 Cek Asap di Sekitarmu")
+    nama = st.text_input("Ketik nama kota atau kabupaten", "Palangka Raya")
+    try:
+        tempat = cari_tempat(nama.strip())
+    except requests.RequestException:
+        st.error("Pencarian tempat sedang bermasalah. Coba lagi sebentar.")
+        return
+    if not tempat:
+        st.warning("Tempat tidak ditemukan. Coba nama lain.")
+        return
+    t = st.selectbox("Pilih lokasi", tempat,
+                     format_func=lambda x: f"{x['name']}, {x.get('admin1', '')}")
+    lat, lon = t["latitude"], t["longitude"]
 
-# ------------------------------------------------------------------ keterbatasan
-st.header("Keterbatasan")
-batas = list(getattr(sr, "KETERBATASAN_UMUM", []) or [])
-batas += [
-    "Titik panas bukan kebakaran pasti dan tidak mengukur luas terbakar atau paparan asap.",
-    "Satelit hanya VIIRS S-NPP; awan dan jadwal lintasan membuat sebagian kejadian tidak terlihat. "
-    "FIRMS tidak mengukur awan; cloud_cover_mean hanya catatan bias, bukan koreksi.",
-    "Cuaca dan angin hanya di titik pusat provinsi, bukan di lokasi api.",
-    "Tidak ada data historis kualitas udara maupun kesehatan; tahap 4-5 berupa estimasi dan panduan umum.",
-    "Skor Hulu dan Hilir adalah heuristik yang belum dikalibrasi, sehingga tidak dijumlahkan menjadi satu angka.",
-]
-if metrik and metrik.get("keterbatasan"):
-    batas += list(metrik["keterbatasan"])
-seen = set()
-for b in batas:
-    if b not in seen:
-        seen.add(b)
-        st.markdown(f"- {b}")
+    try:
+        w = angin(lat, lon)
+    except (requests.RequestException, KeyError, TypeError):
+        w = None
+    try:
+        api = titik_api()
+    except RuntimeError as e:
+        api = None
+        st.info(f"⚪ Status belum bisa ditentukan. {e}")
 
-st.caption("Situs ini bersifat informasi dan penelitian, bukan peringatan resmi. "
-           "Untuk keputusan keselamatan, ikuti BMKG, BNPB, dan dinas kesehatan setempat.")
+    dekat = pd.DataFrame()
+    if api is not None:
+        a = api.copy()
+        a["km"] = [haversine_km(lat, lon, y, x) for y, x in zip(a.latitude, a.longitude)]
+        dekat = a[a.km <= 200].nsmallest(600, "km")
+        kiriman = 0
+        if w:
+            asal = w[12][2]
+            kiriman = sum(selisih_sudut(bearing_deg(lat, lon, y, x), asal) <= 30
+                          for y, x in zip(dekat.latitude, dekat.longitude))
+        n10, n25 = int((dekat.km <= 10).sum()), int((dekat.km <= 25).sum())
+        if n10:
+            st.error(f"🔴 **BAHAYA.** Ada {n10} titik api dalam 10 km. Kurangi aktivitas luar dan pakai masker.")
+        elif n25 or kiriman:
+            st.warning("🟡 **WASPADA.** Ada titik api di dekatmu atau di arah datangnya angin. Siapkan masker.")
+        elif w:
+            st.success("🟢 **RELATIF AMAN.** Tidak ada titik api dekat atau dari arah angin.")
+        else:
+            st.info("⚪ Tidak ada titik api dalam 25 km, tetapi data angin belum tersedia.")
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Angin bertiup ke", mata_angin((w[12][2] + 180) % 360) if w else "-")
+    c2.metric("Kecepatan angin", f"{w[12][3]:.0f} km/jam" if w else "-")
+    c3.metric("Titik api terdekat",
+              "-" if api is None else (f"{dekat.km.min():.0f} km" if len(dekat) else "> 200 km"))
+
+    m = peta_folium(location=(lat, lon), zoom_start=8)
+    folium.Marker((lat, lon), tooltip="Lokasimu").add_to(m)
+    for km, warna in ((10, "#d33"), (25, "#e6a100")):
+        folium.Circle((lat, lon), radius=km * 1000, color=warna, weight=2, fill=False).add_to(m)
+    for r in dekat.itertuples():
+        folium.CircleMarker((r.latitude, r.longitude), radius=4, color="#d7301f", fill=True,
+                            fill_opacity=0.8, tooltip=f"Titik api, {r.km:.0f} km").add_to(m)
+    for y, x, asal, v in w or []:
+        ke = (asal + 180) % 360
+        ikon = (f'<div style="font-size:20px;color:#1d5f8a;width:20px;text-align:center;'
+                f'transform:rotate({ke - 90:.0f}deg)">➤</div>')
+        folium.Marker((y, x), tooltip=f"Angin ke {mata_angin(ke)}, {v:.0f} km/jam",
+                      icon=folium.DivIcon(html=ikon, icon_size=(20, 20), icon_anchor=(10, 10))).add_to(m)
+    st_folium(m, height=520, use_container_width=True, returned_objects=[])
+    st.caption("🔴 titik api (2 hari terakhir) · ➤ arah angin sekarang. "
+               "Satelit bisa melewatkan api, jadi ikuti arahan BMKG/BPBD.")
+
+    with st.expander("Tentang situs ini"):
+        st.write("Proyek Humaniora Digital Kelompok 5. Cara melacak abu Anak Krakatau "
+                 "(sumber, arah angin, wilayah) dipakai untuk membaca asap kebakaran hutan.")
+
+
+st.set_page_config(page_title="Cek Asap", page_icon="🔥", layout="centered")
+pasang_musik()
+# st.navigation membuat folder pages/ lama tidak tampil lagi
+st.navigation([st.Page(halaman, title="Cek Asap")]).run()

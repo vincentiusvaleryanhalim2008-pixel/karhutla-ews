@@ -73,7 +73,7 @@ PUSAT_PROV = {
     "Kepulauan Bangka Belitung": (-2.70, 106.50),
 }
 GEOJSON_38_URLS = [  # dicoba berurutan; URL belum diverifikasi, sediakan GEO38_LOCAL_PATH bila gagal
-    "https://raw.githubusercontent.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces/main/indonesia-38-provinces.geojson",
+     "https://raw.githubusercontent.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces/main/GeoJSON/indonesia-38-provinces.geojson",
 ]
 GEO38_LOCAL_PATH = os.getenv("GEO38_LOCAL_PATH") or None
 

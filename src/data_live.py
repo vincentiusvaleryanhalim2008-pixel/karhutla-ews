@@ -120,3 +120,41 @@ def muat_metrik() -> dict | None:
         return json.loads(cfg.PATH_METRIK.read_text(encoding="utf-8"))
     except Exception:
         return None
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def prakiraan_jam(lat: float, lon: float) -> dict | None:
+    """Prakiraan AQI + PM2.5 per jam (3 hari) dan suhu/peluang hujan per jam, waktu lokal lokasi.
+    Perkiraan model CAMS/Open-Meteo, bukan sensor. None bila data udara gagal."""
+    from datetime import datetime, timedelta, timezone
+    try:
+        ru = requests.get(cfg.URL_OM_UDARA, timeout=30, params={
+            "latitude": lat, "longitude": lon, "timezone": "auto", "forecast_days": 3,
+            "hourly": "us_aqi,pm2_5"})
+        ru.raise_for_status()
+        ju = ru.json()
+        h = ju["hourly"]
+        df = pd.DataFrame({"waktu": pd.to_datetime(h["time"]), "aqi": h["us_aqi"], "pm2_5": h["pm2_5"]})
+        off = int(ju.get("utc_offset_seconds", 0))
+    except (requests.RequestException, KeyError, ValueError):
+        return None
+    df["suhu"] = float("nan")
+    df["hujan"] = float("nan")
+    try:
+        rc = requests.get(cfg.URL_OM_PRAKIRAAN, timeout=30, params={
+            "latitude": lat, "longitude": lon, "timezone": "auto", "forecast_days": 3,
+            "hourly": "temperature_2m,precipitation_probability"})
+        rc.raise_for_status()
+        hc = rc.json()["hourly"]
+        cw = pd.DataFrame({"waktu": pd.to_datetime(hc["time"]), "suhu": hc["temperature_2m"],
+                           "hujan": hc["precipitation_probability"]})
+        df = df.drop(columns=["suhu", "hujan"]).merge(cw, on="waktu", how="left")
+    except (requests.RequestException, KeyError, ValueError):
+        pass
+    df = df.dropna(subset=["aqi"]).reset_index(drop=True)
+    if df.empty:
+        return None
+    sekarang = pd.Timestamp((datetime.now(timezone.utc) + timedelta(seconds=off)).replace(tzinfo=None))
+    jam = off // 3600
+    zona = {7: "WIB", 8: "WITA", 9: "WIT"}.get(jam, f"UTC{jam:+d}")
+    return {"df": df, "sekarang": sekarang, "zona": zona}

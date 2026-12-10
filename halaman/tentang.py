@@ -2,7 +2,7 @@
 import streamlit as st
 
 from src.peta_humaniora import tampilkan_peta
-from src.ui import hero
+from src.ui import DOSEN, hero, kartu_identitas
 
 LANGKAH = [
     ("🛰️", "Satelit melihat titik panas", "Satelit NASA memotret panas di permukaan bumi beberapa kali sehari."),
@@ -16,6 +16,8 @@ LANGKAH = [
 def halaman() -> None:
     hero("Bagaimana situs ini bekerja?",
          "Dari satelit di langit sampai saran untuk kamu di rumah.")
+
+    kartu_identitas()
 
     st.markdown("## Lima langkah, satu per satu")
     for i, (ikon, judul, ket) in enumerate(LANGKAH, 1):
@@ -38,7 +40,7 @@ def halaman() -> None:
         "tidak lebih baik dari tebakan sederhana.</p></div>", unsafe_allow_html=True)
 
     st.markdown("## 🌋 Dari mana idenya?")
-    st.write("Proyek ini lahir dari mata kuliah Humaniora Digital. Kami meminjam cara melacak abu letusan "
+    st.write("Proyek ini adalah tugas mata kuliah Humaniora Digital (Fakultas Teknik UGM, dosen pengampu "+DOSEN+") dengan judul \"Dampak Abu Vulkanik Gunung Anak Krakatau terhadap Kesehatan Masyarakat yang Terdampak\". Kami meminjam cara melacak abu letusan "
              "Anak Krakatau (sumbernya di mana, angin bertiup ke mana, wilayah mana yang dilewati) "
              "untuk membaca asap kebakaran hutan.")
     with st.expander("Lihat peta abu Anak Krakatau dan peta titik panas"):
@@ -56,4 +58,4 @@ def halaman() -> None:
     st.markdown("## 📚 Sumber data")
     st.markdown("- Titik api: NASA FIRMS (satelit VIIRS)\n- Angin dan cuaca: Open-Meteo\n"
                 "- Kualitas udara: Open-Meteo Air Quality (model CAMS)\n- Peta: OpenStreetMap, Esri\n"
-                "- Dibuat oleh Kelompok 5, Humaniora Digital")
+                "- Dibuat oleh Kelompok 5, Humaniora Digital, Fakultas Teknik UGM")

@@ -180,3 +180,36 @@ def kartu(judul: str, isi_html: str, ikon: str = "") -> None:
 def angka_besar(nilai: str, satuan: str = "", ket: str = "") -> str:
     return (f'<div class="angka">{nilai}<span class="satuan"> {satuan}</span></div>'
             f'<div class="ket">{ket}</div>')
+
+
+# ------------------------------------------------------------------ identitas tim
+JUDUL_TUGAS = "Dampak Abu Vulkanik Gunung Anak Krakatau terhadap Kesehatan Masyarakat yang Terdampak"
+MATKUL = "Tugas Humaniora Digital"
+INSTANSI = "Fakultas Teknik, Universitas Gadjah Mada"
+DOSEN = "Prof. Ir. Nazrul Effendy, S.T., M.T., Ph.D., IPM., ASEAN Eng."
+KELOMPOK = "Kelompok 5"
+TIM = ["Muchammad Nabil Zamzami", "Nathan Kenzie", "Raden Darryl Aditya Putra",
+       "Rakha Jayeswara", "Tristan Septyan Chaniago", "Vincentius Valeryan Halim"]
+
+
+def kartu_identitas() -> None:
+    anggota = "".join(f"<li>{n}</li>" for n in TIM)
+    st.markdown(
+        f'<div class="identitas"><div class="id-atas">{MATKUL} · {INSTANSI}</div>'
+        f'<div class="id-judul">{JUDUL_TUGAS}</div>'
+        f'<div class="id-dosen">Dosen pengampu: <b>{DOSEN}</b></div>'
+        f'<div class="id-kel">{KELOMPOK}</div><ol class="id-tim">{anggota}</ol></div>',
+        unsafe_allow_html=True)
+
+
+def sidebar_identitas() -> None:
+    with st.sidebar:
+        st.markdown(
+            f'<div class="side-id"><b>{KELOMPOK}</b><br>{MATKUL}<br>{INSTANSI}<br>'
+            f'Dosen: {DOSEN}</div>', unsafe_allow_html=True)
+
+
+def footer_identitas() -> None:
+    st.markdown(
+        f'<div class="footer-id">{MATKUL} · {INSTANSI} · Dosen: {DOSEN}<br>'
+        f'{KELOMPOK}: {", ".join(TIM)}</div>', unsafe_allow_html=True)

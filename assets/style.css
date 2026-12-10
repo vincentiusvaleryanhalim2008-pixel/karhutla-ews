@@ -82,3 +82,31 @@ section[data-testid="stSidebar"] { background: #fff1e3; }
   .status { flex-direction: column; text-align: center; border-left-width: 0; border-top: 10px solid var(--w); }
   .angka { font-size: 1.9rem; }
 }
+
+/* Identitas tim */
+.identitas { background: linear-gradient(135deg, #3b2b24, #6b3a1f); color: #fff; border-radius: 20px;
+             padding: 1.3rem 1.6rem; margin: .5rem 0 1rem; }
+.identitas .id-atas { font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: #ffd9b0; }
+.identitas .id-judul { font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin: .4rem 0 .6rem; }
+.identitas .id-dosen, .identitas .id-kel { font-size: .98rem; color: #ffeedd; }
+.identitas .id-kel { margin-top: .5rem; font-weight: 700; }
+.identitas .id-tim { columns: 2; margin: .3rem 0 0; padding-left: 1.2rem; color: #fff; font-size: .95rem; }
+.side-id { font-size: .82rem; color: #5b3a29; line-height: 1.5; margin-top: .5rem; }
+.footer-id { text-align: center; color: var(--redup); font-size: .8rem; margin-top: 3rem; padding-top: 1rem;
+             border-top: 1px solid var(--garis); }
+
+/* Tabel perbandingan */
+.banding { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 16px;
+           overflow: hidden; border: 1px solid var(--garis); }
+.banding th { background: #fff1e3; text-align: left; padding: .7rem .9rem; font-size: .95rem; }
+.banding td { padding: .65rem .9rem; border-top: 1px solid var(--garis); font-size: .95rem; vertical-align: top; }
+.banding td.baris { color: var(--redup); font-weight: 700; width: 22%; }
+.banding .terbaik { background: #eaf7ee; font-weight: 700; }
+.pil { display: inline-block; padding: .12rem .65rem; border-radius: 999px; color: #fff; font-weight: 700; font-size: .85rem; }
+
+/* Kegiatan */
+.kegiatan { background: #fff; border: 1px solid var(--garis); border-radius: 18px; padding: .9rem 1.1rem; height: 100%; }
+.kegiatan .nm { font-weight: 800; font-size: 1.02rem; }
+.kegiatan .wkt { font-size: 1.15rem; font-weight: 800; margin: .35rem 0 .1rem; }
+.kegiatan .sub { font-size: .88rem; color: var(--redup); }
+@media (max-width: 700px) { .identitas .id-tim { columns: 1; } }

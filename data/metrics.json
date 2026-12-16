@@ -1,7 +1,7 @@
 {
-  "dibuat_wib": "2026-12-16",
+  "dibuat_wib": "2026-12-17",
   "tanggal_asal": "2026-11-02",
-  "hari_data_tertinggal": 43,
+  "hari_data_tertinggal": 44,
   "hari_sah": 125,
   "titik_di_luar_poligon": 40685,
   "provinsi_dipakai": [
@@ -53,20 +53,20 @@
         "status": "ok",
         "n": 1682,
         "n_lipat": 4,
-        "mae_model": 145.32,
+        "mae_model": 145.75,
         "mae_persisten": 139.85,
         "mae_rata7": 148.07,
-        "cakupan_q10_q90": 0.631,
+        "cakupan_q10_q90": 0.628,
         "lebih_baik_dari_pembanding": false
       },
       "tanpa_cuaca_depan_konservatif": {
         "status": "ok",
         "n": 1682,
         "n_lipat": 4,
-        "mae_model": 158.27,
+        "mae_model": 156.73,
         "mae_persisten": 139.85,
         "mae_rata7": 148.07,
-        "cakupan_q10_q90": 0.556,
+        "cakupan_q10_q90": 0.57,
         "lebih_baik_dari_pembanding": false
       }
     },
@@ -75,20 +75,20 @@
         "status": "ok",
         "n": 1624,
         "n_lipat": 4,
-        "mae_model": 144.6,
+        "mae_model": 144.16,
         "mae_persisten": 210.16,
         "mae_rata7": 181.82,
-        "cakupan_q10_q90": 0.621,
+        "cakupan_q10_q90": 0.614,
         "lebih_baik_dari_pembanding": true
       },
       "tanpa_cuaca_depan_konservatif": {
         "status": "ok",
         "n": 1624,
         "n_lipat": 4,
-        "mae_model": 166.58,
+        "mae_model": 163.55,
         "mae_persisten": 210.16,
         "mae_rata7": 181.82,
-        "cakupan_q10_q90": 0.553,
+        "cakupan_q10_q90": 0.568,
         "lebih_baik_dari_pembanding": true
       }
     },
@@ -97,20 +97,20 @@
         "status": "ok",
         "n": 1624,
         "n_lipat": 4,
-        "mae_model": 143.22,
+        "mae_model": 143.6,
         "mae_persisten": 212.73,
         "mae_rata7": 169.61,
-        "cakupan_q10_q90": 0.64,
+        "cakupan_q10_q90": 0.63,
         "lebih_baik_dari_pembanding": true
       },
       "tanpa_cuaca_depan_konservatif": {
         "status": "ok",
         "n": 1624,
         "n_lipat": 4,
-        "mae_model": 164.22,
+        "mae_model": 160.24,
         "mae_persisten": 212.73,
         "mae_rata7": 169.61,
-        "cakupan_q10_q90": 0.564,
+        "cakupan_q10_q90": 0.583,
         "lebih_baik_dari_pembanding": true
       }
     }
@@ -120,10 +120,10 @@
       "status": "ok",
       "n": 1479,
       "n_lipat": 4,
-      "mae_model": 839.96,
+      "mae_model": 828.84,
       "mae_persisten": 1129.49,
       "mae_rata7": 856.47,
-      "cakupan_q10_q90": 0.556,
+      "cakupan_q10_q90": 0.56,
       "lebih_baik_dari_pembanding": true,
       "jendela_h": [
         15,
@@ -134,10 +134,10 @@
       "status": "ok",
       "n": 1421,
       "n_lipat": 4,
-      "mae_model": 1012.84,
+      "mae_model": 1003.85,
       "mae_persisten": 1416.45,
       "mae_rata7": 1169.38,
-      "cakupan_q10_q90": 0.559,
+      "cakupan_q10_q90": 0.545,
       "lebih_baik_dari_pembanding": true,
       "jendela_h": [
         22,

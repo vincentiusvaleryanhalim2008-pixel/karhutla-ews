@@ -1,9 +1,9 @@
 {
-  "dibuat_wib": "2026-12-25",
+  "dibuat_wib": "2026-12-26",
   "tanggal_asal": "2026-11-02",
-  "hari_data_tertinggal": 52,
+  "hari_data_tertinggal": 53,
   "hari_sah": 116,
-  "titik_di_luar_poligon": 38807,
+  "titik_di_luar_poligon": 39240,
   "provinsi_dipakai": [
     "Banten",
     "Gorontalo",
@@ -51,65 +51,65 @@
     "H+1": {
       "cuaca_target_aktual_optimistis": {
         "status": "ok",
-        "n": 1653,
+        "n": 1711,
         "n_lipat": 4,
-        "mae_model": 151.59,
-        "mae_persisten": 140.78,
-        "mae_rata7": 150.94,
-        "cakupan_q10_q90": 0.59,
+        "mae_model": 145.92,
+        "mae_persisten": 140.64,
+        "mae_rata7": 148.58,
+        "cakupan_q10_q90": 0.601,
         "lebih_baik_dari_pembanding": false
       },
       "tanpa_cuaca_depan_konservatif": {
         "status": "ok",
-        "n": 1653,
+        "n": 1711,
         "n_lipat": 4,
-        "mae_model": 169.89,
-        "mae_persisten": 140.78,
-        "mae_rata7": 150.94,
-        "cakupan_q10_q90": 0.54,
+        "mae_model": 164.34,
+        "mae_persisten": 140.64,
+        "mae_rata7": 148.58,
+        "cakupan_q10_q90": 0.551,
         "lebih_baik_dari_pembanding": false
       }
     },
     "H+7": {
       "cuaca_target_aktual_optimistis": {
         "status": "ok",
-        "n": 1624,
+        "n": 1682,
         "n_lipat": 4,
-        "mae_model": 150.14,
-        "mae_persisten": 213.19,
-        "mae_rata7": 182.15,
-        "cakupan_q10_q90": 0.587,
+        "mae_model": 145.93,
+        "mae_persisten": 210.85,
+        "mae_rata7": 180.88,
+        "cakupan_q10_q90": 0.597,
         "lebih_baik_dari_pembanding": true
       },
       "tanpa_cuaca_depan_konservatif": {
         "status": "ok",
-        "n": 1624,
+        "n": 1682,
         "n_lipat": 4,
-        "mae_model": 178.12,
-        "mae_persisten": 213.19,
-        "mae_rata7": 182.15,
-        "cakupan_q10_q90": 0.541,
+        "mae_model": 174.77,
+        "mae_persisten": 210.85,
+        "mae_rata7": 180.88,
+        "cakupan_q10_q90": 0.542,
         "lebih_baik_dari_pembanding": true
       }
     },
     "H+14": {
       "cuaca_target_aktual_optimistis": {
         "status": "ok",
-        "n": 1624,
+        "n": 1682,
         "n_lipat": 4,
-        "mae_model": 148.52,
-        "mae_persisten": 212.34,
-        "mae_rata7": 174.15,
-        "cakupan_q10_q90": 0.596,
+        "mae_model": 143.77,
+        "mae_persisten": 208.74,
+        "mae_rata7": 170.22,
+        "cakupan_q10_q90": 0.605,
         "lebih_baik_dari_pembanding": true
       },
       "tanpa_cuaca_depan_konservatif": {
         "status": "ok",
-        "n": 1624,
+        "n": 1682,
         "n_lipat": 4,
-        "mae_model": 174.45,
-        "mae_persisten": 212.34,
-        "mae_rata7": 174.15,
+        "mae_model": 170.23,
+        "mae_persisten": 208.74,
+        "mae_rata7": 170.22,
         "cakupan_q10_q90": 0.552,
         "lebih_baik_dari_pembanding": false
       }
@@ -118,12 +118,12 @@
   "mingguan": {
     "minggu_3": {
       "status": "ok",
-      "n": 1508,
+      "n": 1537,
       "n_lipat": 4,
-      "mae_model": 819.81,
-      "mae_persisten": 1156.93,
-      "mae_rata7": 849.3,
-      "cakupan_q10_q90": 0.589,
+      "mae_model": 819.46,
+      "mae_persisten": 1141.0,
+      "mae_rata7": 839.89,
+      "cakupan_q10_q90": 0.575,
       "lebih_baik_dari_pembanding": true,
       "jendela_h": [
         15,
@@ -132,12 +132,12 @@
     },
     "minggu_4": {
       "status": "ok",
-      "n": 1450,
+      "n": 1479,
       "n_lipat": 4,
-      "mae_model": 982.85,
-      "mae_persisten": 1355.22,
-      "mae_rata7": 1132.92,
-      "cakupan_q10_q90": 0.552,
+      "mae_model": 988.43,
+      "mae_persisten": 1359.66,
+      "mae_rata7": 1128.72,
+      "cakupan_q10_q90": 0.529,
       "lebih_baik_dari_pembanding": true,
       "jendela_h": [
         22,
